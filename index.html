@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>研究计划交互解读 · 生成式 AI 资源获取与感知学习收获的关系（校规核验版）</title>
+<style>
+  :root{
+    --ink:#162436; --ink2:#2c4059; --navy:#101d2e; --navy2:#1b314c;
+    --gold:#c99a49; --gold-soft:#e7c98f; --paper:#f6f3ec; --card:#fffdf8;
+    --line:#e4dccd; --muted:#6d7684; --blue:#2c5f8f; --blue-bg:#e8f0f8;
+    --amber:#a8721c; --amber-bg:#fbf1df; --green:#2e7a5b; --green-bg:#e7f4ec;
+    --red:#a94438; --red-bg:#faece9;
+    --serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
+    --sans:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.75;font-size:15px;-webkit-font-smoothing:antialiased}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);z-index:100;transition:width .1s linear}
+
+  /* Hero */
+  .hero{background:radial-gradient(ellipse at 75% 20%,#223a58 0%,var(--navy) 62%);color:#f4efe4;padding:74px 24px 60px;position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 60%,rgba(201,154,73,.08));pointer-events:none}
+  .wrap{max-width:1040px;margin:0 auto}
+  .eyebrow{font-size:12px;letter-spacing:.24em;color:var(--gold-soft);margin-bottom:20px}
+  .hero h1{font-family:var(--serif);font-size:clamp(25px,4vw,40px);font-weight:700;line-height:1.4;letter-spacing:.02em;max-width:920px}
+  .hero .sub{color:#c8d2de;font-size:14px;margin-top:14px;max-width:760px}
+  .hero .gist{margin-top:26px;padding:16px 20px;border-left:3px solid var(--gold);background:rgba(255,255,255,.05);max-width:840px;font-size:15px;color:#f0e6d2}
+  .hero .gist b{color:var(--gold-soft)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
+  .stat{border:1px solid rgba(231,201,143,.25);border-radius:10px;padding:16px 18px;background:rgba(255,255,255,.03)}
+  .stat .n{font-family:var(--serif);font-size:26px;color:var(--gold-soft);font-weight:700}
+  .stat .l{font-size:12px;color:#b9c5d3;margin-top:4px;letter-spacing:.04em}
+  .verdict{display:inline-block;margin-top:20px;font-size:11.5px;letter-spacing:.06em;color:var(--gold-soft);border:1px solid rgba(231,201,143,.35);border-radius:20px;padding:3px 12px}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(246,243,236,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1040px;margin:0 auto;display:flex;gap:6px;padding:10px 24px;overflow-x:auto}
+  .nav-in a{white-space:nowrap;font-size:13px;color:var(--muted);text-decoration:none;padding:6px 13px;border-radius:20px;transition:.2s}
+  .nav-in a:hover{color:var(--ink);background:#ece6da}
+  .nav-in a.active{color:#fff;background:var(--ink)}
+
+  /* Sections */
+  section{padding:62px 24px;max-width:1040px;margin:0 auto;border-bottom:1px solid var(--line)}
+  .sec-tag{font-size:12px;letter-spacing:.22em;color:var(--gold);font-weight:600;margin-bottom:10px}
+  h2{font-family:var(--serif);font-size:clamp(22px,3vw,30px);font-weight:700;color:var(--ink);margin-bottom:10px;line-height:1.4}
+  .lead{color:var(--muted);font-size:15px;max-width:840px;margin-bottom:30px}
+  h3{font-size:17px;font-weight:600;color:var(--ink2);margin:26px 0 12px}
+  p{margin-bottom:12px}
+  b{color:var(--ink)}
+
+  /* Cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 1px 2px rgba(22,36,54,.03)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:12px;font-weight:600;letter-spacing:.04em}
+  .pill.b{background:var(--blue-bg);color:var(--blue)}
+  .pill.a{background:var(--amber-bg);color:var(--amber)}
+  .pill.g{background:var(--green-bg);color:var(--green)}
+  .pill.r{background:var(--red-bg);color:var(--red)}
+
+  /* RQ box */
+  .rq{background:linear-gradient(135deg,#162b44,#234066);color:#f5efe2;border-radius:16px;padding:30px 32px;position:relative;overflow:hidden}
+  .rq:after{content:"?";position:absolute;right:14px;bottom:-38px;font-family:var(--serif);font-size:190px;color:rgba(231,201,143,.09);line-height:1}
+  .rq .tag{font-size:12px;letter-spacing:.2em;color:var(--gold-soft);margin-bottom:12px}
+  .rq .q{font-family:var(--serif);font-size:clamp(19px,2.6vw,25px);font-weight:700;line-height:1.55;position:relative;z-index:1}
+  .rq .note{margin-top:16px;font-size:13px;color:#c3d0de;position:relative;z-index:1}
+
+  /* Literature threads */
+  .threads{display:flex;flex-direction:column;gap:14px}
+  .thread{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+  .thread .th{padding:16px 20px;cursor:pointer;display:flex;gap:14px;align-items:center}
+  .thread .th:hover{background:#faf7f0}
+  .thread .th .badge{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--serif);font-weight:700;color:#fff;flex:none;font-size:15px}
+  .thread .th .tt{flex:1}
+  .thread .th .tt b{font-size:15px;display:block}
+  .thread .th .tt span{font-size:12.5px;color:var(--muted)}
+  .thread .th .pm{color:var(--gold);font-size:20px;font-weight:400;transition:transform .2s}
+  .thread.open .th .pm{transform:rotate(45deg)}
+  .thread .tb{display:none;padding:0 20px 18px 64px;font-size:13.5px;color:var(--ink2)}
+  .thread.open .tb{display:block;animation:fade .25s ease}
+  .thread .tb ul{list-style:none;margin:8px 0}
+  .thread .tb li{padding:5px 0 5px 16px;position:relative;border-bottom:1px dashed var(--line)}
+  .thread .tb li:before{content:"·";position:absolute;left:2px;color:var(--gold);font-weight:700}
+  .thread .tb li:last-child{border:0}
+  .thread .tb .take{margin-top:10px;padding:10px 13px;border-radius:8px;font-size:13px}
+  .thread .tb .take.t1{background:var(--blue-bg);color:var(--blue)}
+  .thread .tb .take.t2{background:var(--amber-bg);color:var(--amber)}
+  .thread .tb .take.t3{background:var(--green-bg);color:var(--green)}
+  .converge{margin-top:18px;background:linear-gradient(135deg,#162b44,#234066);color:#f5efe2;border-radius:14px;padding:22px 26px}
+  .converge .ct{font-size:12px;letter-spacing:.18em;color:var(--gold-soft);margin-bottom:8px}
+  .converge .cq{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.55}
+  .converge .cn{margin-top:10px;font-size:13px;color:#c3d0de}
+
+  /* Variable explainer */
+  .var-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .var-badge{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-family:var(--serif);font-size:18px;font-weight:700;color:#fff;flex:none}
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .field label{display:block;font-size:13px;color:var(--ink2);font-weight:600;margin-bottom:8px}
+  .field .hint{font-size:12px;color:var(--muted);font-weight:400}
+  .stepper{display:flex;align-items:center;gap:10px}
+  .stepper button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:18px;cursor:pointer;color:var(--ink)}
+  .stepper button:hover{background:var(--blue-bg);border-color:var(--blue)}
+  .stepper input{width:60px;height:34px;text-align:center;border:1px solid var(--line);border-radius:8px;font-size:16px;font-weight:600;color:var(--ink)}
+  .formula{margin-top:10px;font-family:var(--serif);font-size:14px;color:var(--muted)}
+  .formula b{color:var(--ink)}
+  .result{background:var(--blue-bg);border:1px solid #cfe0ef;border-radius:14px;padding:22px;text-align:center}
+  .result .score{font-family:var(--serif);font-size:54px;font-weight:700;color:var(--blue);line-height:1}
+  .result .score small{font-size:18px;color:var(--muted)}
+  .result .band{font-size:15px;font-weight:600;color:var(--ink2);margin-top:8px}
+  .result .pct{font-size:13px;color:var(--muted);margin-top:4px}
+  .tiers{display:flex;gap:6px;margin-top:18px}
+  .tier{flex:1;border-radius:8px;padding:8px 4px;text-align:center;font-size:11px;border:1px solid var(--line);background:#fff;color:var(--muted);transition:.25s}
+  .tier .tn{display:block;font-size:15px;font-weight:700;color:var(--ink2)}
+  .tier.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .tier.on .tn{color:#fff}
+  .warnnote{margin-top:14px;font-size:12.5px;color:var(--amber);background:var(--amber-bg);border-radius:8px;padding:10px 12px}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .presets button{font-size:12px;padding:5px 12px;border-radius:16px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink2)}
+  .presets button:hover{border-color:var(--blue);color:var(--blue)}
+
+  /* Y scale */
+  .scale{display:flex;gap:8px;margin-top:14px}
+  .scale .s{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:14px 6px;background:#fff}
+  .scale .s .num{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--amber)}
+  .scale .s .txt{font-size:12px;color:var(--muted);margin-top:4px}
+  .scale .s.edge{background:var(--amber-bg);border-color:#ecd3a6}
+  .scale .s.mid .txt{color:#b6bec9}
+
+  /* AB compare */
+  .tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .tab{padding:8px 16px;border-radius:20px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;color:var(--ink2);transition:.2s}
+  .tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .ab{display:none}
+  .ab.show{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .story{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .student{border-radius:12px;padding:20px;border:1px solid var(--line);background:#fff}
+  .student h4{font-family:var(--serif);font-size:17px;margin-bottom:10px}
+  .student ul{list-style:none;font-size:14px}
+  .student li{padding:6px 0;border-bottom:1px dashed var(--line)}
+  .student li:last-child{border:0}
+  .insight{margin-top:16px;background:var(--amber-bg);border-left:3px solid var(--gold);padding:14px 16px;border-radius:0 10px 10px 0;font-size:14px}
+
+  /* Funnel */
+  .funnel{display:flex;flex-direction:column;gap:10px;max-width:760px;margin:0 auto}
+  .fstep{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;cursor:pointer;transition:.2s}
+  .fstep:hover{border-color:var(--blue);transform:translateX(3px)}
+  .fstep .fnum{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;flex:none}
+  .fstep .fbody{flex:1}
+  .fstep .fbody b{font-size:14px;color:var(--ink)}
+  .fstep .fbody span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .fstep .arrow{color:var(--line);font-size:18px}
+  .fdetail{display:none;max-width:760px;margin:8px auto 4px;background:var(--blue-bg);border:1px solid #d5e4f2;border-radius:10px;padding:14px 18px;font-size:13.5px;color:var(--ink2)}
+  .fdetail.open{display:block;animation:fade .25s ease}
+  .exclude{max-width:760px;margin:18px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ex{border-radius:10px;padding:12px 14px;font-size:13px}
+  .ex.r{background:var(--red-bg);border:1px solid #f0d2cc;color:#7c3026}
+  .ex.g{background:var(--green-bg);border:1px solid #cce6d7;color:#1e5e45}
+  .ex b{display:block;margin-bottom:3px;color:inherit}
+
+  /* Decision branch */
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+  .bb{border-radius:14px;padding:22px;border:1px solid var(--line);background:#fff;transition:.2s}
+  .bb:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(22,36,54,.08)}
+  .bb .cond{font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 10px;border-radius:12px;display:inline-block;margin-bottom:12px}
+  .bb.c1 .cond{background:var(--red-bg);color:var(--red)}
+  .bb.c2 .cond{background:var(--green-bg);color:var(--green)}
+  .bb h4{font-family:var(--serif);font-size:17px;margin-bottom:8px}
+  .bb p{font-size:13.5px;color:var(--muted);margin:0}
+  .bb .act{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--ink2)}
+
+  /* Timeline */
+  .tl{position:relative;padding-left:34px}
+  .tl:before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tli{position:relative;margin-bottom:14px;cursor:pointer}
+  .tli .dot{position:absolute;left:-29px;top:16px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--line);transition:.2s}
+  .tli:hover .dot,.tli.open .dot{border-color:var(--gold);background:var(--gold)}
+  .tli .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;transition:.2s}
+  .tli:hover .box{border-color:#d8c49b}
+  .tli .wk{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.06em}
+  .tli .tt{font-size:14.5px;font-weight:600;color:var(--ink);margin-top:2px}
+  .tli .dd{font-size:13.5px;color:var(--muted);margin-top:6px;display:none;padding-top:8px;border-top:1px dashed var(--line)}
+  .tli.open .dd{display:block;animation:fade .25s ease}
+
+  /* Chapters */
+  .chapters{display:flex;flex-direction:column;gap:8px}
+  .ch{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;gap:14px;align-items:flex-start}
+  .ch .cn{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--gold);min-width:74px}
+  .ch .ct{font-size:14px;color:var(--ink2)}
+  .src{font-size:11.5px;color:var(--muted);margin-top:8px;font-style:italic}
+
+  /* Glossary accordion */
+  .gloss{display:flex;flex-direction:column;gap:8px}
+  .gitem{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .gitem .gh{padding:13px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14.5px;color:var(--ink)}
+  .gitem .gh:hover{background:#faf7f0}
+  .gitem .gh .pm{color:var(--gold);font-size:18px;font-weight:400;transition:transform .2s}
+  .gitem.open .gh .pm{transform:rotate(45deg)}
+  .gitem .gb{display:none;padding:0 18px 15px;font-size:13.5px;color:var(--muted)}
+  .gitem.open .gb{display:block;animation:fade .25s ease}
+
+  /* Refs */
+  .refs{font-size:12px;color:var(--muted);columns:2;column-gap:28px;line-height:1.7}
+  .refs p{break-inside:avoid;margin-bottom:9px;padding-left:26px;text-indent:-26px}
+  .refs .idx{color:var(--gold);font-weight:600}
+
+  footer{background:var(--navy);color:#9fb0c4;text-align:center;padding:32px 24px;font-size:12.5px}
+  footer b{color:var(--gold-soft)}
+
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:760px){
+    .stats,.grid2,.grid3,.calc,.story,.branch,.exclude{grid-template-columns:1fr}
+    .refs{columns:1}
+    .hero{padding:52px 20px 44px}
+    .scale{gap:4px}
+    .thread .tb{padding-left:20px}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">上海杉达学院毕业论文 · 本科研究计划 · 校规核验版解读</div>
+    <h1>上海杉达学院汉语国际教育专业学生<br>生成式 AI 资源获取与感知学习收获的关系</h1>
+    <p class="sub">本科研究计划　学号 ______　姓名 ______</p>
+    <div class="gist">
+      <b>一句话读懂：</b>同样注册了 AI 工具、同样交出能运行的作业，有人能反复改、有人第一轮就用完额度。这份研究想弄清楚：
+      <b>「想用的时候能不能用上」</b>和<b>「觉得自己学到了多少」</b>到底有没有关系。
+    </div>
+    <div class="verdict">摘要新增：无使用需求者单独描述，有需求但未能使用者纳入关联分析</div>
+    <div class="stats">
+      <div class="stat"><div class="n">100–150</div><div class="l">目标有效问卷（份）</div></div>
+      <div class="stat"><div class="n">14 + 7 天</div><div class="l">问卷开放 + 补招上限</div></div>
+      <div class="stat"><div class="n">8 人</div><div class="l">正式发放前试填</div></div>
+      <div class="stat"><div class="n">12 周</div><div class="l">研究总进度</div></div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-in">
+    <a href="#logic">整体逻辑</a>
+    <a href="#rq">研究问题</a>
+    <a href="#origin">缘起案例</a>
+    <a href="#lit">文献脉络</a>
+    <a href="#varX">变量 X · 资源获取</a>
+    <a href="#varY">变量 Y · 学习收获</a>
+    <a href="#funnel">数据怎么筛</a>
+    <a href="#value">结果怎么用</a>
+    <a href="#plan">进度与提纲</a>
+    <a href="#gloss">术语词典</a>
+  </div>
+</nav>
+
+<section id="logic" class="reveal">
+  <div class="sec-tag">01 / BIG PICTURE</div>
+  <h2>先看清整条逻辑链</h2>
+  <p class="lead">整份计划其实只做了一件事：从课堂上的真实差异出发，把它拆成两个可以打分的量，再检验这两个量是否一起变化，最后把结论变成教学建议。</p>
+  <div class="card">
+    <div class="funnel" style="margin:0">
+      <div class="fstep" style="cursor:default"><div class="fnum">1</div><div class="fbody"><b>真实课堂现象（1.1 研究缘起）</b><span>点餐游戏 / 网页制作 / 游戏设计 / 视频剪辑：同样交出成品，过程却大不同</span></div></div>
+      <div class="fstep" style="cursor:default"><div class="fnum">2</div><div class="fbody"><b>文献推出缺口（1.2 文献综述）</b><span>三条证据线汇聚 → 较少在同一次作业中考察资源获取与自评收获的关系</span></div></div>
+      <div class="fstep" style="cursor:default"><div class="fnum">3</div><div class="fbody"><b>拆成两个变量（2.2 表 2-1）</b><span>X = 资源可获得程度（想用时能否用上）｜ Y = 感知学习收获（能力自评变化）</span></div></div>
+      <div class="fstep" style="cursor:default"><div class="fnum">4</div><div class="fbody"><b>收集配对数据（2.1–2.3）</b><span>8 人试填后发放；只有「有需求且两题都有效」才凑成一对 X、Y</span></div></div>
+      <div class="fstep" style="cursor:default"><div class="fnum">5</div><div class="fbody"><b>检验关联（2.3 数据分析）</b><span>斯皮尔曼等级相关 + 2000 次重抽样 95% 置信区间（不作因果推断）</span></div></div>
+      <div class="fstep" style="cursor:default"><div class="fnum">6</div><div class="fbody"><b>落到教学动作（1.3 研究价值）</b><span>额度受限 → 补免费工具；用上了却没学会 → 让教学判断成为评价依据</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="rq" class="reveal">
+  <div class="sec-tag">02 / RESEARCH QUESTION</div>
+  <h2>它到底想回答一个问题</h2>
+  <p class="lead">前面的文献铺垫（1.2），都是为了把这个问题问得足够精准。</p>
+  <div class="rq">
+    <div class="tag">核心研究问题（1.2 加粗原句）</div>
+    <div class="q">对有使用需求的学生而言，生成式 AI 资源可获得程度与感知学习收获有何关系？</div>
+    <div class="note">三个限定：① 只针对「有使用需求」的人；② 问的是「关系」，不是「影响/因果」；③ 收获是「自评的独立完成同类任务的能力变化」，不推断成绩或实际能力增幅。</div>
+  </div>
+  <div class="grid3" style="margin-top:18px">
+    <div class="card"><span class="pill b">为什么聚焦「有需求者」</span><p style="margin-top:10px;font-size:13.5px;color:var(--muted)">没需求的人谈不上「获取障碍」，无使用需求者将单独描述，不进入核心关联分析，以免稀释真正的比较。</p></div>
+    <div class="card"><span class="pill a">为什么只看「关系」</span><p style="margin-top:10px;font-size:13.5px;color:var(--muted)">横断面问卷 + 回忆自评，无法排除既往经验与回忆偏差；鉴于自评收获与实测进步可能不一致，明确「不据此推断成绩或实际能力增幅」。</p></div>
+    <div class="card"><span class="pill g">为什么加「感知」二字</span><p style="margin-top:10px;font-size:13.5px;color:var(--muted)">文献指出自评收获与实测表现可能不一致，研究如实把它定义为「自评的能力变化」，而非客观能力。</p></div>
+  </div>
+</section>
+
+<section id="origin" class="reveal">
+  <div class="sec-tag">03 / THE SPARK · 1.1 研究缘起</div>
+  <h2>一切从一个「点餐游戏」开始</h2>
+  <p class="lead">这是研究缘起里最关键的的例子，点它揭示了整个研究的痛点。切换下面几位同学看看。</p>
+  <div class="tabs" id="abTabs">
+    <div class="tab active" data-ab="a">同学 A · 额度充足</div>
+    <div class="tab" data-ab="b">同学 B · 一轮用完</div>
+    <div class="tab" data-ab="both">并排对照</div>
+  </div>
+  <div class="ab show" id="ab-a">
+    <div class="card">
+      <div class="story">
+        <div class="student"><h4>任务：给初级学习者做点餐游戏</h4><ul><li>决定菜单上放哪些词</li><li>怎样提示<b>量词用法</b></li><li>答错后如何反馈</li><li>用生成式 AI 产出对话和程序代码</li></ul></div>
+        <div class="student" style="background:var(--green-bg);border-color:#cce6d7"><h4>同学 A 的过程</h4><ul><li>第一次生成的对话超出了学习者词汇范围</li><li>连续修改提示、比较多个版本</li><li>反复调整，直到难度合适</li></ul></div>
+      </div>
+      <div class="insight"><b>能反复改 →</b> 有充分练习机会，更可能想明白「怎样把语言材料调到初级学习者能懂的难度」。</div>
+    </div>
+  </div>
+  <div class="ab" id="ab-b">
+    <div class="card">
+      <div class="story">
+        <div class="student"><h4>任务：同样做点餐游戏</h4><ul><li>同样要定菜单、提示量词用法、答错反馈</li><li>同样用生成式 AI 产出对话和代码</li></ul></div>
+        <div class="student" style="background:var(--red-bg);border-color:#f0d2cc"><h4>同学 B 的过程</h4><ul><li>第一次生成的对话也超出了词汇范围</li><li>但第一轮就用完了额度</li><li>没法继续修改、比较版本</li></ul></div>
+      </div>
+      <div class="insight"><b>想改却改不动 →</b> 不是不想学，而是「想用功能的次数」和「真能用上的次数」之间存在落差。</div>
+    </div>
+  </div>
+  <div class="ab" id="ab-both">
+    <div class="card">
+      <div class="story">
+        <div class="student" style="background:var(--green-bg);border-color:#cce6d7"><h4>同学 A · 额度充足</h4><ul><li>连续改提示、比较多个版本</li><li>反复把材料调到合适难度</li><li><b>成品：能运行的游戏</b></li></ul></div>
+        <div class="student" style="background:var(--red-bg);border-color:#f0d2cc"><h4>同学 B · 一轮用完</h4><ul><li>第一轮用完额度，无法继续改</li><li>只能采用已有结果</li><li><b>成品：也能运行的游戏</b></li></ul></div>
+      </div>
+      <div class="insight"><b>关键痛点：</b>两人都交出了能运行的游戏，<b>教师却很难从成品看出，谁更有把握独立设计下一次练习</b>。所以不能只看「用没用 AI」，要看「想用时能不能用上」和「自己觉得学到了什么」——这正是 X 与 Y 两个变量的由来。</div>
+    </div>
+  </div>
+  <p style="margin-top:18px;font-size:13.5px;color:var(--muted)">推广到课程：杉达汉国教大二、大三接触<b>网页制作、游戏设计和视频剪辑</b>作业，这些作业<b>适合观察这种差异</b>。</p>
+</section>
+
+<section id="lit" class="reveal">
+  <div class="sec-tag">04 / LITERATURE → GAP · 1.2 文献综述</div>
+  <h2>一堆文献，是怎么一步步推出这个研究问题的？</h2>
+  <p class="lead">校规核验版把文献综述扩充了。其实它只沿着<b>三条线索</b>在递进，点开每条看证据和结论，最后全部汇聚到研究缺口。</p>
+  <div class="threads" id="threads">
+    <div class="thread">
+      <div class="th"><div class="badge" style="background:var(--blue)">A</div><div class="tt"><b>接入 ≠ 机会</b><span>同样能用工具，使用机会仍不平等 → 所以要量「想用 vs 能用」</span></div><div class="pm">+</div></div>
+      <div class="tb"><ul>
+        <li>数字鸿沟研究区分「技术接入、使用方式和实际收益」，指出持续支出与设备条件会限制已接入网络者的使用机会[1-2]。</li>
+        <li>中澳高校调查揭示了学生在人工智能素养和使用行为上的差异[3]。</li>
+        <li>一项在线设计课程研究发现：<b>付费用户感到自己占优势，免费用户却未必认为这种差异造成了学习机会不平等</b>[4]。</li>
+      </ul><div class="take t1">→ 仅是「是否付费 / 用了几次」，很难区分<b>「主动少用」与「想用却受限」</b>。所以 X 要用「能启动的步骤 ÷ 想用的步骤」来量。</div></div>
+    </div>
+    <div class="thread">
+      <div class="th"><div class="badge" style="background:var(--amber)">B</div><div class="tt"><b>用上 ≠ 学会</b><span>工具能否随时用，与怎么用、学没学会是两回事 → 要区分作业表现与独立能力</span></div><div class="pm">+</div></div>
+      <div class="tb"><ul>
+        <li>国内多校调查：技术接纳程度相近的学生，对生成内容的<b>审视程度仍有差异</b>[5-6]。</li>
+        <li>美国大学生调查：用工具支持学习，与让工具替代学业活动，和学业自我效能、创造力的<b>关联方向相反</b>[7]；同样是生成两段对话，有人逐句比较措辞，有人直接选用其中一段。</li>
+        <li>对香港高中生的调查显示生成式 AI 在构思与写作上有帮助[8]；实验研究的综合分析发现，ChatGPT 总体上有利于学业表现，但<b>对自我效能的影响未达显著水平</b>[9]。</li>
+        <li>一项高中数学实验发现：<b>使用通用型 AI 助手时的练习优势，未能延续到撤去工具后的独立测验</b>[10]。</li>
+      </ul><div class="take t2">→ 这些发现提示：必须<b>区分「作业表现」与「独立完成任务的能力」</b>。所以 Y 问的是「独立完成任务的能力与作业前相比的变化」。</div></div>
+    </div>
+    <div class="thread">
+      <div class="th"><div class="badge" style="background:var(--green)">C</div><div class="tt"><b>教师端与自评局限</b><span>材料好用 ≠ 学会设计；自评 ≠ 实测 → 只考察自评，不推断成绩</span></div><div class="pm">+</div></div>
+      <div class="tb"><ul>
+        <li>国际中文教师研究已关注教师的技术态度和人机分工[11-12]，也从音画质量和使用体验等方面评价了生成的教学材料[13]。</li>
+        <li>但<b>「材料好用」与「制作者学会了设计」是两个问题</b>；结合关注学习过程的主张[6]，本研究考察学生自评的独立完成同类任务的能力变化。</li>
+        <li>鉴于<b>自评收获与实测进步可能不一致</b>[15-16]，本文不据此推断成绩或实际能力增幅。</li>
+      </ul><div class="take t3">→ 因此把收获明确界定为「<b>感知</b>学习收获（自评）」，并声明不作因果推断。</div></div>
+    </div>
+  </div>
+  <div class="converge">
+    <div class="ct">三条线汇聚 → 研究缺口</div>
+    <div class="cq">已有研究较少在<b>同一次作业</b>中考察资源获取与自评收获的关系。</div>
+    <div class="cn">因此，本研究将<b>配对分析</b>学生对本学期最近一次此类作业的两项回答 → 得出核心研究问题（见上一节）。</div>
+  </div>
+</section>
+
+<section id="varX" class="reveal">
+  <div class="sec-tag">05 / VARIABLE X · 表 2-1</div>
+  <h2>变量 X「资源获取」：1–5 分到底怎么算？</h2>
+  <p class="lead">这是整份计划里最容易绕晕的地方。原话是：<b>「以想用某项功能的步骤为分母，能启动该功能的步骤为分子」</b>。动手调一调下面的数字就懂了。</p>
+  <div class="card">
+    <div class="var-head"><div class="var-badge" style="background:var(--blue)">X</div><div><b style="font-size:15px">资源可获得程度</b><div style="font-size:12.5px;color:var(--muted)">衡量「想用的时候，能不能真的用上」</div></div></div>
+    <div class="calc">
+      <div>
+        <div class="field">
+          <label>分母 · 想用该功能的步骤数 <span class="hint">（你本来打算用几步）</span></label>
+          <div class="stepper"><button onclick="chg('den',-1)">−</button><input id="den" type="number" min="1" max="20" value="4"><button onclick="chg('den',1)">+</button></div>
+        </div>
+        <div class="field" style="margin-top:16px">
+          <label>分子 · 能启动该功能的步骤数 <span class="hint">（实际用上了几步）</span></label>
+          <div class="stepper"><button onclick="chg('num',-1)">−</button><input id="num" type="number" min="0" max="20" value="2"><button onclick="chg('num',1)">+</button></div>
+          <div class="formula">比例 = <b id="fnum">2</b> ÷ <b id="fden">4</b> = <b id="fpct">50%</b></div>
+        </div>
+        <div class="presets">
+          <span style="font-size:12px;color:var(--muted);align-self:center">试试：</span>
+          <button onclick="set(4,0)">完全用不上 (0/4)</button>
+          <button onclick="set(4,1)">少于一半 (1/4)</button>
+          <button onclick="set(4,4)">全部能用 (4/4)</button>
+        </div>
+      </div>
+      <div class="result">
+        <div class="score" id="score">3<small> 分</small></div>
+        <div class="band" id="band">一半</div>
+        <div class="pct" id="pct">能启动 2 / 想用 4 步</div>
+        <div class="tiers" id="tiers">
+          <div class="tier" data-t="1"><span class="tn">1</span>零</div>
+          <div class="tier" data-t="2"><span class="tn">2</span>少于一半</div>
+          <div class="tier" data-t="3"><span class="tn">3</span>一半</div>
+          <div class="tier" data-t="4"><span class="tn">4</span>过半未满</div>
+          <div class="tier" data-t="5"><span class="tn">5</span>全部</div>
+        </div>
+      </div>
+    </div>
+    <div class="warnnote">⚠️ 别按直觉理解：<b>1 分不是「用得少」，而是「一个都没能启动（零）」</b>；「有需求却从未用上」的人就记 1 分。这里是「相对想用的比例」，不是绝对使用次数——正是为了区分「主动少用」和「想用却受限」。</div>
+  </div>
+</section>
+
+<section id="varY" class="reveal">
+  <div class="sec-tag">06 / VARIABLE Y · 表 2-1</div>
+  <h2>变量 Y「感知学习收获」：自己觉得进步了多少</h2>
+  <p class="lead">问的是「独立完成同类任务的能力」与<b>作业前相比</b>的变化，从明显下降到明显提高计 1 至 5 分。</p>
+  <div class="card">
+    <div class="var-head"><div class="var-badge" style="background:var(--amber)">Y</div><div><b style="font-size:15px">感知学习收获</b><div style="font-size:12.5px;color:var(--muted)">自评 · 与「作业前」对比，不是与同学对比</div></div></div>
+    <div class="scale">
+      <div class="s edge"><div class="num">1</div><div class="txt">明显下降</div></div>
+      <div class="s mid"><div class="num">2</div><div class="txt">……</div></div>
+      <div class="s mid"><div class="num">3</div><div class="txt">……</div></div>
+      <div class="s mid"><div class="num">4</div><div class="txt">……</div></div>
+      <div class="s edge"><div class="num">5</div><div class="txt">明显提高</div></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:12px">原文只界定了两端（1 = 明显下降，5 = 明显提高），中间三档按 1–5 等距计分。</p>
+    <div class="insight" style="margin-top:16px"><b>另设一题：</b>「调整汉语材料难度的能力变化」单独列出。这也呼应了 1.3 研究价值里「向不同文化背景的初学者说明"随便吃点"的言外之意」的例子——让教学判断成为评价依据。</div>
+  </div>
+</section>
+
+<section id="funnel" class="reveal">
+  <div class="sec-tag">07 / DATA PIPELINE · 2.1–2.4</div>
+  <h2>收上来的问卷，哪些算数？</h2>
+  <p class="lead">不是所有答卷都进入相关分析。点每一步看筛选规则——这是计划里设计得最严谨、也最容易看漏的部分。</p>
+  <div class="card" style="margin-bottom:18px;border-color:#d5e4f2;background:var(--blue-bg)">
+    <span class="pill b">2.2 新增 · 试填环节</span>
+    <p style="margin-top:10px;font-size:13.5px;color:var(--ink2)">问卷由研究者自编，<b>请一名专业教师审阅</b>，邀请<b>两个年级共 8 人试填</b>，检查对「需要」和「用上」的理解及跳题设置。<b>试填数据不并入正式样本</b>。所有题目围绕本学期最近提交的一项指定类型作业。</p>
+  </div>
+  <div class="funnel" id="funnel">
+    <div class="fstep"><div class="fnum">1</div><div class="fbody"><b>发放与回收（2.1）</b><span>班委转发问卷星链接，开放 14 天，第 7 天提醒一次；每人限填一次</span></div><div class="arrow">›</div></div>
+    <div class="fdetail">对象：本专业大二、大三<b>已提交至少一项</b>（网页制作 / 游戏设计 / 视频剪辑）作业的全体学生。目标 100–150 份有效问卷；符合条件者不足百人则按实报告。小组作业只报告本人承担部分。</div>
+
+    <div class="fstep"><div class="fnum">2</div><div class="fbody"><b>有效答卷（2.3）</b><span>用 SPSS 按年级、作业类型统计有效答卷数</span></div><div class="arrow">›</div></div>
+    <div class="fdetail">「记不清」和「无法判断」记为<b>缺失</b>，不算有效值。此阶段要区分「有效答卷数」与最终的「配对数」两个数字，分别报告。</div>
+
+    <div class="fstep"><div class="fnum">3</div><div class="fbody"><b>筛出「有使用需求者」</b><span>以有需求者为分母，报告各项获取障碍的比例</span></div><div class="arrow">›</div></div>
+    <div class="fdetail">无需求者<b>单独描述（单列）</b>，不进入障碍比例的分母，也不进入核心关联分析。原因：没需求就没有「能不能用上」的问题。</div>
+
+    <div class="fstep"><div class="fnum">4</div><div class="fbody"><b>两项核心题均有效 → 构成一份「配对数据」</b><span>一份配对 = 一个 X 得分 + 一个 Y 得分</span></div><div class="arrow">›</div></div>
+    <div class="fdetail">只有「有使用需求」<b>且</b>「资源获取」「感知学习收获」两题都有效，才凑成一份可用于相关分析的配对。「有需求却从未用上」者 X 记 1 分，仍可入对（对应摘要「有需求但未能使用者将纳入关联分析」）。</div>
+
+    <div class="fstep"><div class="fnum">5</div><div class="fbody"><b>统计分析（2.3）</b><span>中位数 + 四分位距；斯皮尔曼等级相关；2000 次重抽样 95% 置信区间</span></div></div>
+    <div class="fdetail">双侧检验 α = 0.05；按学生重抽样 2000 次估计 95% 置信区间，用来表达估计的不确定性。明言回忆偏差与既往经验都可能影响结果，<b>不作因果推断</b>。</div>
+  </div>
+  <div class="exclude">
+    <div class="ex r"><b>这些不进核心分析</b>无使用需求者（单独描述）｜「记不清 / 无法判断」（记缺失）｜任一核心题无效的答卷</div>
+    <div class="ex g"><b>这些仍要计入</b>有需求却从未用上者 → X = 1 分｜两题均有效的有需求者 → 构成配对</div>
+  </div>
+  <div class="card" style="margin-top:18px;border-color:#ecd3a6;background:var(--amber-bg)">
+    <span class="pill a">2.4 Plan B · 样本不足怎么办</span>
+    <p style="margin-top:10px;font-size:13.5px;color:var(--ink2)">第 14 天若有效问卷不足 100 份：核查班群覆盖情况 → 请教师课后展示原问卷二维码，邀请未填写者自愿参加 → <b>补招跟 7 天</b>（年级、专业、纳入标准不变）。</p>
+    <p style="font-size:13.5px;color:var(--ink2);margin:0">仍不足时：分别报告有效问卷数与配对数；为避免样本过度拆分，<b>配对不足 100 份时只分析整体关联</b>；若得分无变异或区间无法估计，<b>仅列交叉频数并说明局限</b>。</p>
+  </div>
+</section>
+
+<section id="value" class="reveal">
+  <div class="sec-tag">08 / SO WHAT · 1.3 研究价值</div>
+  <h2>查出来之后，能拿来做什么？</h2>
+  <p class="lead">这份研究不是为统计而统计，结论直接对应两种可操作的教学改进。</p>
+  <div class="branch">
+    <div class="bb c1">
+      <span class="cond">情形一 · 主要受使用额度限制</span>
+      <h4>先解决「用不上」</h4>
+      <p>如果很多学生想用却用不上，说明障碍在资源可获得性，而不在学习态度。</p>
+      <div class="act"><b>教学动作：</b>教师可提供<b>免费替代工具和离线素材</b>，把「拼额度」的差距抹平。</div>
+    </div>
+    <div class="bb c2">
+      <span class="cond">情形二 · 能用上却较少感到学会</span>
+      <h4>再改「怎么评」</h4>
+      <p>如果学生普遍能用上工具，却较少感到自己学会了<b>调整语言难度</b>（比如向不同文化背景的初学者解释「随便吃点」的言外之意）。</p>
+      <div class="act"><b>教学动作：</b>让他们<b>保留改写前后的对话</b>，并解释修改理由，<b>让教学判断成为评价依据</b>。</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <span class="pill g">2.5 研究伦理</span>
+    <p style="margin-top:10px;font-size:13.5px;color:var(--ink2)">获批后开展试填。参与自愿，与成绩无关。提交前可退出，匿名提交后无法定位撤回。<b>不收集身份信息</b>。研究者单独加密保存数据，论文评定结束六个月后删除。</p>
+  </div>
+</section>
+
+<section id="plan" class="reveal">
+  <div class="sec-tag">09 / ROADMAP · 第三、四章</div>
+  <h2>12 周怎么走，正文怎么写</h2>
+  <p class="lead">点每一周展开具体工作；下面是五章正文提纲（表 3-1）。</p>
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:0">第四章 · 进度安排（表 4-1，点击展开）</h3>
+      <div class="tl" id="timeline">
+        <div class="tli"><div class="dot"></div><div class="box"><div class="wk">第 1 至 2 周</div><div class="tt">准备与申请</div><div class="dd">核实课程任务和人数，完成文献整理、问卷初稿及审批申请。</div></div></div>
+        <div class="tli"><div class="dot"></div><div class="box"><div class="wk">第 3 至 4 周</div><div class="tt">试填与定方案</div><div class="dd">获批后组织试填，修订题项，确定计分表及分析方案。</div></div></div>
+        <div class="tli"><div class="dot"></div><div class="box"><div class="wk">第 5 至 7 周</div><div class="tt">发放问卷（两周）</div><div class="dd">发放两周。有效答卷不足 100 份时，第 7 周补招，随后关闭问卷。</div></div></div>
+        <div class="tli"><div class="dot"></div><div class="box"><div class="wk">第 8 至 9 周</div><div class="tt">核查与分析</div><div class="dd">核查有效问卷与配对数，按预案分析，完成统计图表。</div></div></div>
+        <div class="tli"><div class="dot"></div><div class="box"><div class="wk">第 10 至 12 周</div><div class="tt">写作与定稿</div><div class="dd">撰写初稿，复核统计结果与引文，根据反馈修订定稿。</div></div></div>
+      </div>
+      <div class="src">资料来源：作者拟定的研究计划。</div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">第三章 · 正文提纲（表 3-1）</h3>
+      <div class="chapters">
+        <div class="ch"><div class="cn">第一章</div><div class="ct"><b>绪论</b>｜从数字作品的制作过程提出问题，界定研究对象、资源获取与感知学习收获，说明选题意义。</div></div>
+        <div class="ch"><div class="cn">第二章</div><div class="ct"><b>文献综述</b>｜综合资源获取、使用方式与学习收获的研究，结合国际中文教师培养情境提出研究问题。</div></div>
+        <div class="ch"><div class="cn">第三章</div><div class="ct"><b>研究设计</b>｜交代招募、问卷试填与修订、题项计分、缺失值处理、分析方法及参与者保护措施。</div></div>
+        <div class="ch"><div class="cn">第四章</div><div class="ct"><b>调查结果</b>｜区分有效答卷数和配对数，呈现获取障碍与自评收获分布，按预定方案报告关联及估计的不确定性。</div></div>
+        <div class="ch"><div class="cn">第五章</div><div class="ct"><b>讨论与结论</b>｜对照已有研究解释结果，讨论任务差异与自评偏差，提出教学资源配置和过程评价建议。</div></div>
+      </div>
+      <div class="src">资料来源：作者拟定的论文结构。</div>
+    </div>
+  </div>
+</section>
+
+<section id="gloss" class="reveal" style="border-bottom:0">
+  <div class="sec-tag">10 / GLOSSARY</div>
+  <h2>看不懂的术语，点开就是大白话</h2>
+  <p class="lead">这些词是读文献和这份计划时最容易卡住的地方。</p>
+  <div class="gloss" id="gloss">
+    <div class="gitem"><div class="gh"><span>数字鸿沟（digital divide）</span><span class="pm">+</span></div><div class="gb">不只是「有没有网 / 有没有设备」。文献把它分为多层：第一层是<b>能不能接入</b>，更进一步是<b>接入之后的实际使用机会与收益差异</b>。本研究关注的就是后者——同样注册了工具，却因功能权限、额度不同而有不同练习机会。</div></div>
+    <div class="gitem"><div class="gh"><span>横断面调查（cross-sectional survey）</span><span class="pm">+</span></div><div class="gb">在<b>某一个时间点</b>收集数据（这里是围绕「本学期最近一次作业」回顾填写），而不是长期追踪同一批人。好处是省时，局限是难以判断先后与因果，所以不能说「资源获取导致了收获」。</div></div>
+    <div class="gitem"><div class="gh"><span>配对数据（paired data）</span><span class="pm">+</span></div><div class="gb">这里指同一个学生同时提供了<b>有效的 X 得分和 Y 得分</b>，两个值配成一对，才能检验「X 高的人 Y 是否也高」。缺任何一项、或属于无需求者，都不构成配对。</div></div>
+    <div class="gitem"><div class="gh"><span>斯皮尔曼等级相关（Spearman's rank correlation）</span><span class="pm">+</span></div><div class="gb">一种衡量<b>两个变量是否「一起升、一起降」</b>的统计方法，用「排名/等级」而非原始数值计算，适合 1–5 分这种有序量表，也不要求数据呈正态分布。结果在 −1 到 +1 之间：越接近 +1 表示「资源越容易获得、自评收获越高」的正向关联越强。</div></div>
+    <div class="gitem"><div class="gh"><span>中位数与四分位距</span><span class="pm">+</span></div><div class="gb">把得分从小到大排，<b>中位数</b>是正中间那个数；<b>四分位距</b>是中间 50% 数据分布的范围。相比「平均数 ± 标准差」，这一对更适合 1–5 分的有序、可能偏斜的数据。</div></div>
+    <div class="gitem"><div class="gh"><span>2000 次重抽样 95% 置信区间（bootstrap）</span><span class="pm">+</span></div><div class="gb">从已有样本里<b>有放回地反复抽 2000 次</b>，每次都算一遍相关系数，看这 2000 个结果的分布范围。95% 置信区间给出「真实关联大概落在什么区间」的估计，区间越窄说明估计越稳；如果区间跨过 0，则关联证据不足。</div></div>
+    <div class="gitem"><div class="gh"><span>自评偏差 / 回忆偏差</span><span class="pm">+</span></div><div class="gb">学生回顾「本学期的作业」填问卷，可能记不准（回忆偏差）；也可能高估或低估自己的进步（自评偏差），文献指出自评收获与实测进步未必一致[15-16]。这是本研究明确承认、并据此「不推断成绩或实际能力增幅、不作因果推断」的原因。</div></div>
+    <div class="gitem"><div class="gh"><span>双侧检验 α = 0.05</span><span class="pm">+</span></div><div class="gb">统计显著性的门槛。「双侧」指不预设关联一定是正还是负；0.05 表示若真实无关联，出现当前这么强结果的概率低于 5% 时才认为「统计上显著」。</div></div>
+  </div>
+
+  <h3 style="margin-top:36px">参考文献（16 条，按校规核验版更新）</h3>
+  <div class="card">
+    <div class="refs">
+      <p><span class="idx">[1]</span> SCHEERDER A, VAN DEURSEN A, VAN DIJK J. Determinants of Internet skills, uses and outcomes: A systematic review of the second- and third-level digital divide[J]. Telematics and Informatics, 2017, 34(8): 1607-1624.</p>
+      <p><span class="idx">[2]</span> VAN DEURSEN A J A M, VAN DIJK J A G M. The first-level digital divide shifts from inequalities in physical access to inequalities in material access[J]. New Media &amp; Society, 2019, 21(2): 354-375.</p>
+      <p><span class="idx">[3]</span> BECKMAN K, APPS T, HOWARD S K, etc. The GenAI divide among university students: a call for action[J]. The Internet and Higher Education, 2025, 67: 101036.</p>
+      <p><span class="idx">[4]</span> 李艳, 许浩, 贾程媛, 等. 大学生生成式人工智能应用现状与思考——基于浙江大学的调查[J]. 开放教育研究, 2024, 30(1): 89-98.</p>
+      <p><span class="idx">[5]</span> YANG M, LUO T, HERMAN K, etc. Examining non-traditional online learners' ownership of learning in the context of ChatGPT-facilitated design[J]. Journal of Computing in Higher Education, 2025, 37(4): 1531-1563.</p>
+      <p><span class="idx">[6]</span> 马莉萍, 郑翔睿, 周雪涵. 使用生成式人工智能辅助学习的学生类型画像——基于全国 20 所高校本科生调查的实证研究[J]. 华东师范大学学报(教育科学版), 2026, 44(1): 65-79.</p>
+      <p><span class="idx">[7]</span> ZHANG C X, RICE R E, WANG L H. College students' literacy, ChatGPT activities, educational outcomes, and trust from a digital divide perspective[J]. New Media &amp; Society, 2026, 28(2): 673-695.</p>
+      <p><span class="idx">[8]</span> CHAN C K Y, HU W. Students' voices on generative AI: perceptions, benefits, and challenges in higher education[J]. International Journal of Educational Technology in Higher Education, 2023, 20: 43.</p>
+      <p><span class="idx">[9]</span> DENG R, JIANG M, YU X, etc. Does ChatGPT enhance student learning? A systematic review and meta-analysis of experimental studies[J]. Computers &amp; Education, 2025, 227: 105224.</p>
+      <p><span class="idx">[10]</span> BASTANI H, BASTANI O, SUNGU A, etc. Generative AI without guardrails can harm learning: evidence from high school mathematics[J]. Proceedings of the National Academy of Sciences of the United States of America, 2025, 122(26): e2426331122.</p>
+      <p><span class="idx">[11]</span> 范慧琴, 王璐璐, 曹芳, 等. 生成式人工智能赋能国际中文教师数字素养提升研究：评估框架、现状及建议[J]. 天津师范大学学报(社会科学版), 2024(3): 72-83.</p>
+      <p><span class="idx">[12]</span> 丁俊峰, 王亚敏. 职前国际中文教师对生成式人工智能的态度类型及成因——基于 Q 方法的研究[J]. 西安外国语大学学报, 2025, 33(3): 49-54.</p>
+      <p><span class="idx">[13]</span> 欧志刚, 刘玉屏, 覃可, 等. 人工智能多模态教学资源的生成与评价——基于 AIGC 在国际中文教育的应用[J]. 现代教育技术, 2024, 34(9): 37-47.</p>
+      <p><span class="idx">[14]</span> 蔡薇, 储诚志, 崔希亮, 等. DeepSeek 赋能国际中文教育创新与发展[J]. 世界汉语教学, 2025, 39(3): 291-315.</p>
+      <p><span class="idx">[15]</span> BOWMAN N A. Can 1st-year college students accurately report their learning and development?[J]. American Educational Research Journal, 2010, 47(2): 466-496.</p>
+      <p><span class="idx">[16]</span> DESLAURIERS L, MCCARTY L S, MILLER K, etc. Measuring actual learning versus feeling of learning in response to being actively engaged in the classroom[J]. Proceedings of the National Academy of Sciences of the United States of America, 2019, 116(39): 19251-19257.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  依据 <b>学号_姓名_研究计划_校规核验版.pdf</b> 整理 · 仅供理解研究设计使用，具体表述以原文为准
+</footer>
+
+<script>
+  var prog=document.getElementById('progress');
+  var links=document.querySelectorAll('.nav-in a');
+  var secs=[].map.call(links,function(a){return document.querySelector(a.getAttribute('href'));});
+  window.addEventListener('scroll',function(){
+    var h=document.documentElement;
+    prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+    var y=h.scrollTop+140,cur=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===cur);});
+  });
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+
+  var denEl=document.getElementById('den'),numEl=document.getElementById('num');
+  var bandNames={1:'零',2:'少于一半但大于零',3:'一半',4:'过半但未达全部',5:'全部'};
+  function chg(which,d){
+    var el=which==='den'?denEl:numEl;
+    var v=Math.max(which==='den'?1:0,Math.min(20,(parseInt(el.value)||0)+d));
+    if(which==='num')v=Math.min(v,parseInt(denEl.value)||1);
+    el.value=v;
+    if(which==='den')numEl.value=Math.min(parseInt(numEl.value)||0,v);
+    calc();
+  }
+  function set(d,n){denEl.value=d;numEl.value=Math.min(n,d);calc();}
+  function calc(){
+    var d=Math.max(1,parseInt(denEl.value)||1),n=Math.max(0,Math.min(d,parseInt(numEl.value)||0));
+    var r=n/d,score;
+    if(n===0)score=1;
+    else if(2*n<d)score=2;
+    else if(2*n===d)score=3;
+    else if(n<d)score=4;
+    else score=5;
+    document.getElementById('fnum').textContent=n;
+    document.getElementById('fden').textContent=d;
+    document.getElementById('fpct').textContent=Math.round(r*100)+'%';
+    document.getElementById('score').innerHTML=score+'<small> 分</small>';
+    document.getElementById('band').textContent=bandNames[score];
+    document.getElementById('pct').textContent='能启动 '+n+' / 想用 '+d+' 步';
+    document.querySelectorAll('.tier').forEach(function(t){t.classList.toggle('on',+t.dataset.t===score);});
+  }
+  denEl.addEventListener('input',function(){numEl.value=Math.min(parseInt(numEl.value)||0,parseInt(denEl.value)||1);calc();});
+  numEl.addEventListener('input',calc);
+  calc();
+
+  document.querySelectorAll('#abTabs .tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      document.querySelectorAll('#abTabs .tab').forEach(function(x){x.classList.remove('active');});
+      t.classList.add('active');
+      var key=t.dataset.ab;
+      ['a','b','both'].forEach(function(k){document.getElementById('ab-'+k).classList.toggle('show',k===key);});
+    });
+  });
+
+  document.querySelectorAll('#threads .thread .th').forEach(function(h){
+    h.addEventListener('click',function(){h.parentElement.classList.toggle('open');});
+  });
+
+  document.querySelectorAll('#funnel .fstep').forEach(function(s){
+    s.addEventListener('click',function(){
+      var d=s.nextElementSibling;
+      if(d&&d.classList.contains('fdetail'))d.classList.toggle('open');
+    });
+  });
+
+  document.querySelectorAll('#timeline .tli').forEach(function(t){
+    t.addEventListener('click',function(){t.classList.toggle('open');});
+  });
+
+  document.querySelectorAll('#gloss .gitem .gh').forEach(function(h){
+    h.addEventListener('click',function(){h.parentElement.classList.toggle('open');});
+  });
+</script>
+</body>
+</html>
